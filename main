@@ -3373,8 +3373,10 @@ function Kavo.CreateLib(kavName, themeList)
 			sectionlistoknvm.Name = "sectionlistoknvm"
 			sectionlistoknvm.Parent = sectionFrame
 			sectionlistoknvm.SortOrder = Enum.SortOrder.LayoutOrder
+			sectionlistoknvm.HorizontalAlignment = Enum.HorizontalAlignment.Right
 			sectionlistoknvm.Padding = UDim.new(0, 5)
 
+			sectionHead.LayoutOrder = 0
 			sectionHead.Name = "sectionHead"
 			sectionHead.Parent = sectionFrame
 			sectionHead.BackgroundColor3 = themeList.SchemeColor
@@ -3404,6 +3406,7 @@ function Kavo.CreateLib(kavName, themeList)
 				Utility:TweenObject(sectionName, {TextColor3 = Color3.fromRGB(255,255,255)}, 0.2)
 			end
 
+			sectionInners.LayoutOrder = 1
 			sectionInners.Name = "sectionInners"
 			sectionInners.Parent = sectionFrame
 			sectionInners.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -3417,7 +3420,7 @@ function Kavo.CreateLib(kavName, themeList)
 
 			local function updateSectionFrame()
 				local innerSc = sectionElListing.AbsoluteContentSize
-				sectionInners.Size = UDim2.new(1, 0, 0, innerSc.Y)
+				sectionInners.Size = UDim2.new(0, 340, 0, innerSc.Y)
 				local frameSc = sectionlistoknvm.AbsoluteContentSize
 				sectionFrame.Size = UDim2.new(0, 352, 0, frameSc.Y)
 			end
@@ -3434,7 +3437,7 @@ function Kavo.CreateLib(kavName, themeList)
 			SyncSection()
 			Connect(ThemeChanged.Event, SyncSection)
 
-			return CreateElements(sectionInners, scope, updateSectionFrame)
+			return CreateElements(sectionInners, scope, updateSectionFrame, 340)
 		end
 		return Sections
 	end
