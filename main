@@ -1,4 +1,4 @@
-local Kavo = {Features = {Subservient = true, SearchableDropdowns = true, SectionSubservient = true}}
+local Kavo = {Features = {Subservient = true, SearchableDropdowns = true, SectionSubservient = true, HardCloseCleanup = true}}
 
 local tween = game:GetService("TweenService")
 local tweeninfo = TweenInfo.new
@@ -367,7 +367,8 @@ function Kavo.CreateLib(kavName, themeList)
 
 	local window = {Gui = ScreenGui, Scope = scope}
 	function window:Destroy()
-		if not scope.Alive then return end
+		if self.Destroyed then return end
+		self.Destroyed = true
 		scope:Destroy()
 		ThemeChanged:Destroy()
 		ScreenGui:Destroy()
@@ -404,6 +405,13 @@ function Kavo.CreateLib(kavName, themeList)
 
 	Main.Name = "Main"
 	Main.Parent = ScreenGui
+	Connect(ScreenGui.AncestryChanged, function()
+		if not ScreenGui:IsDescendantOf(game.CoreGui) then window:Destroy() end
+	end)
+	Connect(Main.Destroying, function() window:Destroy() end)
+	Connect(Main.AncestryChanged, function()
+		if not Main:IsDescendantOf(ScreenGui) then window:Destroy() end
+	end)
 	Main.BackgroundColor3 = themeList.Background
 	Main.ClipsDescendants = true
 	Main.Position = UDim2.new(0.336503863, 0, 0.275485456, 0)
@@ -451,20 +459,7 @@ function Kavo.CreateLib(kavName, themeList)
 	close.Image = "rbxassetid://3926305904"
 	close.ImageRectOffset = Vector2.new(284, 4)
 	close.ImageRectSize = Vector2.new(24, 24)
-	Connect(close.MouseButton1Click, function()
-		scope:Tween(close, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
-			ImageTransparency = 1
-		}):Play()
-		task.wait()
-		if not scope.Alive then return end
-		scope:Tween(Main, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Size = UDim2.new(0,0,0,0),
-			Position = UDim2.new(0, Main.AbsolutePosition.X + (Main.AbsoluteSize.X / 2), 0, Main.AbsolutePosition.Y + (Main.AbsoluteSize.Y / 2))
-		}):Play()
-		task.wait(1)
-		if not scope.Alive then return end
-		window:Destroy()
-	end)
+	Connect(close.MouseButton1Click, function() window:Destroy() end)
 
 	MainSide.Name = "MainSide"
 	MainSide.Parent = Main
@@ -527,6 +522,10 @@ function Kavo.CreateLib(kavName, themeList)
 	local Tabs = {}
 	Tabs.Destroy = function() window:Destroy() end
 	Tabs.Unload = Tabs.Destroy
+	Tabs.OnDestroy = function(_, callback)
+		assert(type(callback) == "function", "Cleanup callback must be a function")
+		if scope.Alive then table.insert(scope.Cleanups, callback) else callback() end
+	end
 	Tabs.Connect = function(_, signal, callback) return scope:Connect(signal, callback) end
 	Tabs.ChangeColor = function(_, property, color) window:ChangeColor(property, color) end
 	Tabs.ToggleUI = function() if scope.Alive then ScreenGui.Enabled = not ScreenGui.Enabled end end
