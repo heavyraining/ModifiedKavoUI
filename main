@@ -1,4 +1,4 @@
-local Kavo = {Features = {Subservient = true, SearchableDropdowns = true}}
+local Kavo = {Features = {Subservient = true, SearchableDropdowns = true, SectionSubservient = true}}
 
 local tween = game:GetService("TweenService")
 local tweeninfo = TweenInfo.new
@@ -3346,98 +3346,52 @@ function Kavo.CreateLib(kavName, themeList)
 		Sections.Divider = Sections.NewDivider
 
 		function Sections:NewSection(secName, hidden)
-				assert(scope.Alive, "This UI has been destroyed")
-			secName = secName or "Section"
-			hidden = hidden or false
-			local sectionFrame = Instance.new("Frame")
-			local scope = NewScope(sectionFrame, scope)
-			local function Connect(signal, callback) return scope:Connect(signal, callback) end
-			local sectionlistoknvm = Instance.new("UIListLayout")
-			local sectionHead = Instance.new("Frame")
-			local sHeadCorner = Instance.new("UICorner")
-			local sectionName = Instance.new("TextLabel")
-			local sectionInners = Instance.new("Frame")
-			local sectionElListing = Instance.new("UIListLayout")
-
-			if hidden then
-				sectionHead.Visible = false
-			else
-				sectionHead.Visible = true
-			end
-
-			sectionFrame.Name = "sectionFrame"
-			sectionFrame.Parent = page
-			sectionFrame.BackgroundColor3 = themeList.Background
-			sectionFrame.BorderSizePixel = 0
-
-			sectionlistoknvm.Name = "sectionlistoknvm"
-			sectionlistoknvm.Parent = sectionFrame
-			sectionlistoknvm.SortOrder = Enum.SortOrder.LayoutOrder
-			sectionlistoknvm.HorizontalAlignment = Enum.HorizontalAlignment.Right
-			sectionlistoknvm.Padding = UDim.new(0, 5)
-
-			sectionHead.LayoutOrder = 0
-			sectionHead.Name = "sectionHead"
-			sectionHead.Parent = sectionFrame
-			sectionHead.BackgroundColor3 = themeList.SchemeColor
-			sectionHead.Size = UDim2.new(0, 352, 0, 33)
-
-			sHeadCorner.CornerRadius = UDim.new(0, 4)
-			sHeadCorner.Name = "sHeadCorner"
-			sHeadCorner.Parent = sectionHead
-
-			sectionName.Name = "sectionName"
-			sectionName.Parent = sectionHead
-			sectionName.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-			sectionName.BackgroundTransparency = 1
-			sectionName.BorderColor3 = Color3.fromRGB(27, 42, 53)
-			sectionName.Position = UDim2.new(0.0198863633, 0, 0, 0)
-			sectionName.Size = UDim2.new(0.980113626, 0, 1, 0)
-			sectionName.Font = Enum.Font.Gotham
-			sectionName.Text = secName
-			sectionName.RichText = true
-			sectionName.TextColor3 = themeList.TextColor
-			sectionName.TextSize = 14
-			sectionName.TextXAlignment = Enum.TextXAlignment.Left
-			if themeList.SchemeColor == Color3.fromRGB(255,255,255) then
-				Utility:TweenObject(sectionName, {TextColor3 = Color3.fromRGB(0,0,0)}, 0.2)
-			end
-			if themeList.SchemeColor == Color3.fromRGB(0,0,0) then
-				Utility:TweenObject(sectionName, {TextColor3 = Color3.fromRGB(255,255,255)}, 0.2)
-			end
-
-			sectionInners.LayoutOrder = 1
-			sectionInners.Name = "sectionInners"
-			sectionInners.Parent = sectionFrame
-			sectionInners.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-			sectionInners.BackgroundTransparency = 1
-			sectionInners.Position = UDim2.new(0, 0, 0.190751448, 0)
-
-			sectionElListing.Name = "sectionElListing"
-			sectionElListing.Parent = sectionInners
-			sectionElListing.SortOrder = Enum.SortOrder.LayoutOrder
-			sectionElListing.Padding = UDim.new(0, 3)
-
+			assert(scope.Alive, "This UI has been destroyed")
+			local sectionContainer = Instance.new("Frame")
+			sectionContainer.Name = "sectionContainer"
+			sectionContainer.BackgroundTransparency = 1
+			sectionContainer.BorderSizePixel = 0
+			sectionContainer.Size = UDim2.new(0, 352, 0, 0)
+			sectionContainer.Parent = page
+			local scope = NewScope(sectionContainer, scope)
+			local wrapper
 			local function updateSectionFrame()
-				local innerSc = sectionElListing.AbsoluteContentSize
-				sectionInners.Size = UDim2.new(0, 340, 0, innerSc.Y)
-				local frameSc = sectionlistoknvm.AbsoluteContentSize
-				sectionFrame.Size = UDim2.new(0, 352, 0, frameSc.Y)
+				if not scope.Alive then return end
+				sectionContainer.Size = UDim2.new(0, 352, 0, wrapper and wrapper.Size.Y.Offset or 0)
+				UpdateSize()
 			end
-			Connect(sectionElListing:GetPropertyChangedSignal("AbsoluteContentSize"), updateSectionFrame)
-			Connect(sectionlistoknvm:GetPropertyChangedSignal("AbsoluteContentSize"), updateSectionFrame)
+			local heading = CreateElements(sectionContainer, scope, updateSectionFrame, 352):NewLabel("")
+			local header = heading.Container
+			header.Name = "sectionHead"
+			header.AutomaticSize = Enum.AutomaticSize.None
+			header.Size = UDim2.new(0, 352, 0, 33)
+			header.Visible = hidden ~= true
+			local padding = header:FindFirstChildOfClass("UIPadding")
+			if padding then padding:Destroy() end
+			local title = Instance.new("TextLabel")
+			title.Name = "sectionName"
+			title.BackgroundTransparency = 1
+			title.Position = UDim2.new(0, 8, 0, 0)
+			title.Size = UDim2.new(1, -16, 1, 0)
+			title.Font = Enum.Font.Gotham
+			title.TextSize = 14
+			title.TextXAlignment = Enum.TextXAlignment.Left
+			title.RichText = true
+			title.Text = tostring(secName or "Section")
+			title.Parent = header
+			local elements = heading:Subservient()
+			elements.Container.Name = "sectionInners"
+			wrapper = header.Parent
+			wrapper.Name = "sectionFrame"
+			local function sync()
+				title.TextColor3 = themeList.TextColor
+			end
+			scope:Connect(wrapper:GetPropertyChangedSignal("Size"), updateSectionFrame)
+			scope:Connect(ThemeChanged.Event, sync)
+			elements.Header = heading
+			sync()
 			updateSectionFrame()
-			UpdateSize()
-
-			local function SyncSection()
-				sectionFrame.BackgroundColor3 = themeList.Background
-				sectionHead.BackgroundColor3 = themeList.SchemeColor
-				sectionName.TextColor3 = themeList.TextColor
-			end
-			SyncSection()
-			Connect(ThemeChanged.Event, SyncSection)
-
-			return CreateElements(sectionInners, scope, updateSectionFrame, 340)
+			return elements
 		end
 		return Sections
 	end
